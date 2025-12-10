@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>NHL Scoreboard</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #111;
+        color: #fff;
+        margin: 0;
+        padding: 10px;
+    }
+    .game {
+        border: 1px solid #444;
+        padding: 12px;
+        margin-bottom: 12px;
+        border-radius: 8px;
+        background: #1b1b1b;
+    }
+    .teams {
+        display: flex;
+        justify-content: space-between;
+        font-size: 18px;
+        margin-bottom: 5px;
+    }
+    .status {
+        font-size: 14px;
+        color: #bbb;
+    }
+</style>
+</head>
+<body>
+
+<h2>NHL Scoreboard</h2>
+<div id="scoreboard">Loading...</div>
+
+<script>
+async function loadScores() {
+    const url = "https://statsapi.web.nhl.com/api/v1/schedule?expand=schedule.linescore";
+
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        const games = data.dates[0]?.games || [];
+        const container = document.getElementById("scoreboard");
+
+        if (games.length === 0) {
+            container.innerHTML = "No games today.";
+            return;
+        }
+
+        container.innerHTML = "";
+
+        games.forEach(game => {
+            const home = game.teams.home;
+            const away = game.teams.away;
+
+            const div = document.createElement("div");
+            div.className = "game";
+
+            div.innerHTML = `
+                <div class="teams">
+                    <span>${away.team.name}: <strong>${away.score}</strong></span>
+                    <span>${home.team.name}: <strong>${home.score}</strong></span>
+                </div>
+                <div class="status">${game.status.detailedState}</div>
+            `;
+
+            container.appendChild(div);
+        });
+
+    } catch (error) {
+        document.getElementById("scoreboard").innerHTML = "Error loading scores.";
+        console.error(error);
+    }
+}
+
+loadScores();
+setInterval(loadScores, 30000);
+</script>
+
+</body>
+</html>
